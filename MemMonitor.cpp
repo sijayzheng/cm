@@ -49,7 +49,7 @@ HICON CreateMemoryIcon(int percent) {
 
     wchar_t text[8];
     wsprintfW(text, L"%d", percent);
-    HFONT font = CreateFontW(-height + 3, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
+    HFONT font = CreateFontW(-height + 6, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
         DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
         DEFAULT_PITCH | FF_DONTCARE, L"Arial");
     HFONT previousFont = font ? (HFONT)SelectObject(memoryDc, font) : NULL;
@@ -108,12 +108,12 @@ bool UpdateMemoryDisplay() {
 void ShowTrayMenu(HWND hWnd) {
     HMENU menu = CreatePopupMenu();
     if (!menu) {
-        MessageBoxW(hWnd, L"无法创建托盘菜单。", L"内存监控", MB_OK | MB_ICONERROR);
+        MessageBoxW(hWnd, L"cannot create tray menu", L"MemMonitor", MB_OK | MB_ICONERROR);
         return;
     }
-    if (!AppendMenuW(menu, MF_STRING, ID_EXIT, L"退出")) {
+    if (!AppendMenuW(menu, MF_STRING, ID_EXIT, L"exit")) {
         DestroyMenu(menu);
-        MessageBoxW(hWnd, L"无法创建托盘菜单。", L"内存监控", MB_OK | MB_ICONERROR);
+        MessageBoxW(hWnd, L"cannot create tray menu", L"MemMonitor", MB_OK | MB_ICONERROR);
         return;
     }
 
@@ -134,7 +134,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         trayIcon.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
         trayIcon.uCallbackMessage = WM_TRAY_ICON;
         if (!UpdateMemoryDisplay()) {
-            MessageBoxW(hWnd, L"无法创建内存监控托盘图标。", L"内存监控", MB_OK | MB_ICONERROR);
+            MessageBoxW(hWnd, L"cannot create tray menu", L"MemMonitor", MB_OK | MB_ICONERROR);
             return -1;
         }
         if (!SetTimer(hWnd, ID_MEMORY_TIMER, 1000, NULL)) {
@@ -142,14 +142,14 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             trayIconAdded = false;
             DestroyIcon(currentIcon);
             currentIcon = NULL;
-            MessageBoxW(hWnd, L"无法启动内存监控定时器。", L"内存监控", MB_OK | MB_ICONERROR);
+            MessageBoxW(hWnd, L"cannot create tray menu", L"MemMonitor", MB_OK | MB_ICONERROR);
             return -1;
         }
         return 0;
     case WM_TIMER:
         if (!UpdateMemoryDisplay()) {
             KillTimer(hWnd, ID_MEMORY_TIMER);
-            MessageBoxW(hWnd, L"无法更新内存监控托盘图标。", L"内存监控", MB_OK | MB_ICONERROR);
+            MessageBoxW(hWnd, L"cannot create tray menu", L"MemMonitor", MB_OK | MB_ICONERROR);
             PostMessageW(hWnd, WM_CLOSE, 0, 0);
         }
         return 0;
@@ -187,14 +187,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int) {
     windowClass.hInstance = hInstance;
     windowClass.lpszClassName = WINDOW_CLASS_NAME;
     if (!RegisterClassW(&windowClass)) {
-        MessageBoxW(NULL, L"无法注册窗口类。", L"内存监控", MB_OK | MB_ICONERROR);
+        MessageBoxW(NULL, L"cannot create tray menu", L"MemMonitor", MB_OK | MB_ICONERROR);
         return 1;
     }
 
-    HWND hWnd = CreateWindowExW(0, WINDOW_CLASS_NAME, L"内存监控", 0,
+    HWND hWnd = CreateWindowExW(0, WINDOW_CLASS_NAME, L"MemMonitor", 0,
         0, 0, 0, 0, HWND_MESSAGE, NULL, hInstance, NULL);
     if (!hWnd) {
-        MessageBoxW(NULL, L"无法创建托盘窗口。", L"内存监控", MB_OK | MB_ICONERROR);
+        MessageBoxW(NULL, L"cannot create tray menu", L"MemMonitor", MB_OK | MB_ICONERROR);
         return 1;
     }
 
