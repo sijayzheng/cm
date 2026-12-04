@@ -38,34 +38,27 @@ HICON CreateMemoryIcon(int percent) {
 
     HBITMAP previousBitmap = (HBITMAP)SelectObject(memoryDc, colorBitmap);
     HBITMAP previousMask = (HBITMAP)SelectObject(maskDc, maskBitmap);
-    PatBlt(maskDc, 0, 0, width, height, BLACKNESS);
-    SelectObject(maskDc, previousMask);
+    PatBlt(memoryDc, 0, 0, width, height, BLACKNESS);
+    PatBlt(maskDc, 0, 0, width, height, WHITENESS);
     RECT iconRect = { 0, 0, width, height };
-    HBRUSH background = CreateSolidBrush(RGB(32, 32, 32));
-    if (!background) {
-        SelectObject(memoryDc, previousBitmap);
-        DeleteDC(memoryDc);
-        DeleteDC(maskDc);
-        DeleteObject(colorBitmap);
-        DeleteObject(maskBitmap);
-        ReleaseDC(NULL, screenDc);
-        return NULL;
-    }
-
-    FillRect(memoryDc, &iconRect, background);
-    DeleteObject(background);
     SetBkMode(memoryDc, TRANSPARENT);
+    SetBkMode(maskDc, TRANSPARENT);
     SetTextColor(memoryDc, percent >= 90 ? RGB(255, 80, 80) :
         (percent >= 70 ? RGB(255, 220, 80) : RGB(80, 255, 120)));
+    SetTextColor(maskDc, RGB(0, 0, 0));
 
     wchar_t text[8];
     wsprintfW(text, L"%d", percent);
-    HFONT font = CreateFontW(-height + 4, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
+    HFONT font = CreateFontW(-height + 3, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
         DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
         DEFAULT_PITCH | FF_DONTCARE, L"Arial");
     HFONT previousFont = font ? (HFONT)SelectObject(memoryDc, font) : NULL;
+    HFONT previousMaskFont = font ? (HFONT)SelectObject(maskDc, font) : NULL;
     DrawTextW(memoryDc, text, -1, &iconRect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    DrawTextW(maskDc, text, -1, &iconRect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
     if (previousFont) SelectObject(memoryDc, previousFont);
+    if (previousMaskFont) SelectObject(maskDc, previousMaskFont);
+    SelectObject(maskDc, previousMask);
     if (font) DeleteObject(font);
     SelectObject(memoryDc, previousBitmap);
 
@@ -98,7 +91,7 @@ bool UpdateMemoryDisplay() {
     }
 
     trayIcon.hIcon = newIcon;
-    wsprintfW(trayIcon.szTip, L"内存占用: %d%%", percent);
+    wsprintfW(trayIcon.szTip, L"%d%%", percent);
     if (!Shell_NotifyIconW(trayIconAdded ? NIM_MODIFY : NIM_ADD, &trayIcon)) {
         DestroyIcon(newIcon);
         return false;
