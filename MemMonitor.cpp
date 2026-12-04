@@ -49,7 +49,7 @@ HICON CreateMemoryIcon(int percent) {
 
     wchar_t text[8];
     wsprintfW(text, L"%d", percent);
-    HFONT font = CreateFontW(-height-1, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
+    HFONT font = CreateFontW(-height, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
         DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
         DEFAULT_PITCH | FF_DONTCARE, L"Arial");
     HFONT previousFont = font ? (HFONT)SelectObject(memoryDc, font) : NULL;
