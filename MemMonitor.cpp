@@ -51,7 +51,7 @@ HICON CreateMemoryIcon(int percent) {
     wsprintfW(text, L"%d", percent);
     HFONT font = CreateFontW(-height, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
         DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
-        DEFAULT_PITCH | FF_DONTCARE, L"Arial");
+        DEFAULT_PITCH | FF_DONTCARE, L"JetBrains Mono Regular");
     HFONT previousFont = font ? (HFONT)SelectObject(memoryDc, font) : NULL;
     HFONT previousMaskFont = font ? (HFONT)SelectObject(maskDc, font) : NULL;
     DrawTextW(memoryDc, text, -1, &iconRect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
